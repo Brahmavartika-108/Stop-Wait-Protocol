@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stop And Wait Protocol Simulator</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- Monaco Editor CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="top-header">
+
+        <div class="logo-section">
+            <div class="logo-circle"></div>
+            <h1>Stop & Wait Protocol Simulator</h1>
+        </div>
+
+        <div class="status-section">
+            <div class="status-card">
+                <span class="status-label">Transmission Status</span>
+                <span class="status-value" id="transmissionStatus">
+                    Idle
+                </span>
+            </div>
+
+            <div class="status-card">
+                <span class="status-label">Packets Sent</span>
+                <span class="status-value" id="packetsSent">
+                    0
+                </span>
+            </div>
+
+            <div class="status-card">
+                <span class="status-label">Acknowledgements</span>
+                <span class="status-value" id="ackCount">
+                    0
+                </span>
+            </div>
+
+            <div class="status-card">
+                <span class="status-label">Lost Packets</span>
+                <span class="status-value" id="lostPackets">
+                    0
+                </span>
+            </div>
+        </div>
+
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <div class="main-container">
+
+        <!-- LEFT SECTION -->
+        <section class="simulation-panel">
+
+            <!-- Network Topology -->
+            <div class="network-panel">
+
+                <h2 class="section-title">
+                    Network Transmission
+                </h2>
+
+                <div class="network-container">
+
+                    <!-- Sender -->
+                    <div class="node sender-node">
+
+                        <div class="node-icon sender-icon">
+                            S
+                        </div>
+
+                        <h3>Sender</h3>
+
+                        <div class="node-details">
+                            <p>Packet Generator</p>
+                            <p>Sequence Control</p>
+                        </div>
+
+                    </div>
+
+                    <!-- Communication Line -->
+                    <div class="communication-line">
+
+                        <div class="signal-path">
+                            <div class="signal-animation" id="packetSignal"></div>
+                        </div>
+
+                        <div class="ack-path">
+                            <div class="ack-animation" id="ackSignal"></div>
+                        </div>
+
+                    </div>
+
+                    <!-- Receiver -->
+                    <div class="node receiver-node">
+
+                        <div class="node-icon receiver-icon">
+                            R
+                        </div>
+
+                        <h3>Receiver</h3>
+
+                        <div class="node-details">
+                            <p>Packet Receiver</p>
+                            <p>ACK Generator</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Controls -->
+            <div class="control-panel">
+
+                <h2 class="section-title">
+                    Simulation Controls
+                </h2>
+
+                <div class="controls-grid">
+
+                    <div class="input-group">
+                        <label>Packet Delay (ms)</label>
+                        <input
+                            type="number"
+                            id="delayInput"
+                            value="2000"
+                        />
+                    </div>
+
+                    <div class="input-group">
+                        <label>Timeout Duration</label>
+                        <input
+                            type="number"
+                            id="timeoutInput"
+                            value="5000"
+                        />
+                    </div>
+
+                    <div class="input-group">
+                        <label>Packet Loss Probability (%)</label>
+                        <input
+                            type="number"
+                            id="lossInput"
+                            value="20"
+                        />
+                    </div>
+
+                    <div class="input-group">
+                        <label>Total Packets</label>
+                        <input
+                            type="number"
+                            id="packetInput"
+                            value="5"
+                        />
+                    </div>
+
+                </div>
+
+                <!-- Buttons -->
+                <div class="button-group">
+
+                    <button id="startBtn" class="primary-btn">
+                        Start Simulation
+                    </button>
+
+                    <button id="pauseBtn" class="secondary-btn">
+                        Pause
+                    </button>
+
+                    <button id="resetBtn" class="danger-btn">
+                        Reset
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Packet Table -->
+            <div class="table-panel">
+
+                <h2 class="section-title">
+                    Packet Transmission Log
+                </h2>
+
+                <table class="log-table">
+
+                    <thead>
+                        <tr>
+                            <th>Packet</th>
+                            <th>Sequence</th>
+                            <th>Status</th>
+                            <th>ACK</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="logTableBody">
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- Console -->
+            <div class="console-panel">
+
+                <div class="console-header">
+                    <h2>Simulation Console</h2>
+                </div>
+
+                <div class="console-output" id="consoleOutput">
+
+                    <div class="console-line success">
+                        Simulator initialized successfully.
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- RIGHT SECTION -->
+        <section class="editor-panel">
+
+            <div class="editor-header">
+
+                <div>
+                    <h2>Simulation Script Editor</h2>
+                    <p>
+                        Write custom logic for packets, ACKs and timers.
+                    </p>
+                </div>
+
+                <button id="runCodeBtn">
+                    Run Code
+                </button>
+
+            </div>
+
+            <div id="editor"></div>
+
+            <!-- Output -->
+            <div class="script-output">
+
+                <div class="output-header">
+                    <h3>Execution Output</h3>
+                </div>
+
+                <div class="output-body" id="scriptOutput">
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>
+            Stop & Wait ARQ Protocol Visual Simulator
+        </p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+
+</body>
+</html>
